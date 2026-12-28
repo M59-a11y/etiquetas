@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cedc-etiquetas-v1';
+const CACHE_NAME = 'cedc-etiquetas-v2';
 
 const ARQUIVOS = [
   './index.html',
@@ -6,9 +6,8 @@ const ARQUIVOS = [
   './etiquetas_colacril_126.html',
   './etiquetas_patologia.html',
   './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Roboto+Mono:wght@400;700&display=swap'
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 // Instalação — cacheia todos os arquivos
@@ -26,17 +25,25 @@ self.addEventListener('activate', event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key => key.startsWith('cedc-etiquetas-') && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
     ).then(() => self.clients.claim())
   );
 });
 
-// Fetch — cache first, fallback para rede
+// HTML atualizado pela rede; cache disponível para uso offline.
 self.addEventListener('fetch', event => {
-  event.respondWith(
-    caches.match(event.request)
-      .then(cached => cached || fetch(event.request))
-  );
+  const req = event.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  event.respondWith(fetch(req).then(response => {
+    if (response.ok) {
+      const copy = response.clone();
+      event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(req, copy)).catch(() => {}));
+    }
+    return response;
+  }).catch(async () => {
+    const cache = await caches.open(CACHE_NAME);
+    return await cache.match(req) || (req.mode === 'navigate' && await cache.match('./index.html')) || Response.error();
+  }));
 });

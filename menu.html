@@ -312,7 +312,7 @@ body::after {
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Etiquetas CEDC">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 
@@ -350,7 +350,7 @@ body::after {
         <div class="card-title">Colacril<br>Sequencial</div>
         <div class="card-desc">
           Numeração sequencial com ano automático.<br>
-          Formato: <code style="font-size:.78rem;color:var(--accent)">10204/26</code>
+          Formato: <code style="font-size:.78rem;color:var(--accent)" id="exemplo-colacril"></code>
         </div>
       </div>
 
@@ -384,7 +384,7 @@ body::after {
         <div class="card-title">Patologia<br>com Sufixos</div>
         <div class="card-desc">
           Numeração com sufixos A–I por amostra.<br>
-          Formato: <code style="font-size:.78rem;color:var(--accent)">3411-3/2026A</code>
+          Formato: <code style="font-size:.78rem;color:var(--accent)" id="exemplo-patologia"></code>
         </div>
       </div>
 
@@ -413,7 +413,10 @@ body::after {
 </div>
 
 <script>
-  document.getElementById('ano').textContent = new Date().getFullYear();
+  const anoAtual = new Date().getFullYear();
+  document.getElementById('ano').textContent = anoAtual;
+  document.getElementById('exemplo-colacril').textContent = `10204/${String(anoAtual).slice(-2)}`;
+  document.getElementById('exemplo-patologia').textContent = `3411-3/${anoAtual}A`;
 </script>
 <script>
 if ("serviceWorker" in navigator) {

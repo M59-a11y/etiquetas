@@ -448,7 +448,7 @@ body::before {
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Etiquetas CEDC">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 
@@ -604,11 +604,8 @@ function step(id, delta) {
   atualizaInfo();
 }
 
-const anoFull = new Date().getFullYear();
-const ano = String(anoFull).slice(-2);
-
 function fmt(n) {
-  return n + '/' + ano;
+  return n + '/' + String(new Date().getFullYear()).slice(-2);
 }
 
 function atualizaInfo() {
@@ -638,6 +635,7 @@ inputPaginas.addEventListener('input', atualizaInfo);
 inputPagIni.addEventListener('input', atualizaInfo);
 inputPagFim.addEventListener('input', atualizaInfo);
 atualizaInfo();
+window.addEventListener('focus', atualizaInfo);
 
 let ordemImpressao = 1; // 1 = primeira→última, -1 = última→primeira
 
@@ -648,6 +646,7 @@ function setOrdem(val) {
 }
 
 function gerarEImprimir() {
+  atualizaInfo();
   const inicio  = parseInt(inputInicio.value)  || 1;
   const paginas = parseInt(inputPaginas.value) || 1;
   const pi      = parseInt(inputPagIni.value)  || 1;

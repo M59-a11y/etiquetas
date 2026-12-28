@@ -318,7 +318,7 @@ body::before {
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Etiquetas CEDC">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 
@@ -330,7 +330,7 @@ body::before {
     <h1 class="marca-titulo">Pato<span>logia</span><br>11 Col<br>/Folha</h1>
     <p class="marca-sub">
       Numeração com sufixos A–I para anatomopatológico.<br>
-      Formato: <strong>3411-3/2026</strong> → <strong>3411-3/2026I</strong>
+      Formato: <strong id="exemplo-base"></strong> → <strong id="exemplo-sufixo"></strong>
     </p>
     <div class="badge-row">
       <span class="badge destaque">11 × 39</span>
@@ -469,10 +469,13 @@ function step(id, delta) {
 function fmt(n) {
   const mes = parseInt(inputMes.value) || 1;
   const ano = new Date().getFullYear();
-  return n + '-' + mes + '/' + ano;
+  return String(n).padStart(4, '0') + '-' + mes + '/' + ano;
 }
 
 function atualizaInfo() {
+  const anoAtual = new Date().getFullYear();
+  document.getElementById('exemplo-base').textContent = `3411-3/${anoAtual}`;
+  document.getElementById('exemplo-sufixo').textContent = `3411-3/${anoAtual}I`;
   const inicio  = parseInt(inputInicio.value)  || 1;
   const paginas = parseInt(inputPaginas.value) || 1;
 
@@ -497,6 +500,7 @@ function atualizaInfo() {
   el.addEventListener('input', atualizaInfo)
 );
 atualizaInfo();
+window.addEventListener('focus', atualizaInfo);
 
 let ordemImpressao = 1;
 function setOrdem(val) {
@@ -506,6 +510,7 @@ function setOrdem(val) {
 }
 
 function gerarEImprimir() {
+  atualizaInfo();
   const inicio  = parseInt(inputInicio.value)  || 1;
   const paginas = parseInt(inputPaginas.value) || 1;
   const pi      = Math.min(Math.max(parseInt(inputPagIni.value) || 1, 1), paginas);
