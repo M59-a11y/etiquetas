@@ -491,13 +491,25 @@ body::before {
 
     <div class="campos">
 
-      <div class="campo">
-        <label>Número inicial</label>
-        <div class="campo-inner">
-          <input type="number" id="numInicio" value="1" min="1" max="999999">
-          <div class="steppers">
-            <button onclick="step('numInicio', 1)" title="Aumentar">▲</button>
-            <button onclick="step('numInicio', -1)" title="Diminuir">▼</button>
+      <div class="campo-duplo">
+        <div class="campo">
+          <label>Número inicial</label>
+          <div class="campo-inner">
+            <input type="number" id="numInicio" value="1" min="1" max="999999">
+            <div class="steppers">
+              <button onclick="step('numInicio', 1)" title="Aumentar">▲</button>
+              <button onclick="step('numInicio', -1)" title="Diminuir">▼</button>
+            </div>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="numAno">Ano de referência</label>
+          <div class="campo-inner">
+            <input type="number" id="numAno" min="1000" max="9999" step="1" required autocomplete="off">
+            <div class="steppers">
+              <button type="button" onclick="step('numAno',1)" title="Aumentar ano" aria-label="Aumentar ano">▲</button>
+              <button type="button" onclick="step('numAno',-1)" title="Diminuir ano" aria-label="Diminuir ano">▼</button>
+            </div>
           </div>
         </div>
       </div>
@@ -594,21 +606,46 @@ const inputInicio  = document.getElementById('numInicio');
 const inputPaginas = document.getElementById('numPaginas');
 const inputPagIni  = document.getElementById('pagInicio');
 const inputPagFim  = document.getElementById('pagFim');
+const inputAno     = document.getElementById('numAno');
+let anoAutomatico = true;
+inputAno.value = new Date().getFullYear();
+
+function sincronizarAno() {
+  if (anoAutomatico) inputAno.value = new Date().getFullYear();
+}
+
+function anoReferencia() {
+  const valor = inputAno.valueAsNumber;
+  return Number.isInteger(valor) && inputAno.validity.valid ? valor : null;
+}
+
+inputAno.addEventListener('input', () => {
+  anoAutomatico = false;
+  atualizaInfo();
+});
+
 
 function step(id, delta) {
   const el  = document.getElementById(id);
-  const val = parseInt(el.value) || 1;
+  const val = parseInt(el.value) || (id === 'numAno' ? new Date().getFullYear() : 1);
   const min = parseInt(el.min)   || 1;
   const max = parseInt(el.max)   || parseInt(inputPaginas.value) || 100;
-  el.value  = Math.min(max, Math.max(min, val + delta));
+  if (id === 'numAno') anoAutomatico = false;
+  const novoValor = Math.min(max, Math.max(min, val + delta));
+  el.value = id === 'numInicio' && /^0\d+$/.test(el.value)
+    ? String(novoValor).padStart(el.value.length, '0') : novoValor;
   atualizaInfo();
 }
 
 function fmt(n) {
-  return n + '/' + String(new Date().getFullYear()).slice(-2);
+  const ano = anoReferencia();
+  if (ano === null) return "—";
+  const largura = /^0\d+$/.test(inputInicio.value) ? inputInicio.value.length : 1;
+  return String(n).padStart(largura, '0') + '/' + String(ano).slice(-2);
 }
 
 function atualizaInfo() {
+  sincronizarAno();
   const inicio  = parseInt(inputInicio.value)  || 1;
   const paginas = parseInt(inputPaginas.value) || 1;
 
@@ -647,6 +684,11 @@ function setOrdem(val) {
 
 function gerarEImprimir() {
   atualizaInfo();
+  if (anoReferencia() === null) {
+    inputAno.focus();
+    inputAno.reportValidity();
+    return;
+  }
   const inicio  = parseInt(inputInicio.value)  || 1;
   const paginas = parseInt(inputPaginas.value) || 1;
   const pi      = parseInt(inputPagIni.value)  || 1;
